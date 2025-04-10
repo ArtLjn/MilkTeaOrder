@@ -119,14 +119,6 @@ export default {
               path: 'list',
               meta: { title: '商品列表' }
             },
-            {
-              path: 'category',
-              meta: { title: '商品分类' }
-            },
-            {
-              path: 'specs',
-              meta: { title: '规格管理' }
-            }
           ]
         },
         {
@@ -139,24 +131,6 @@ export default {
             },
           ]
         },
-        {
-          path: '/system',
-          meta: { title: '系统设置', icon: 'el-icon-setting' },
-          children: [
-            {
-              path: 'user',
-              meta: { title: '用户管理' }
-            },
-            {
-              path: 'role',
-              meta: { title: '角色权限' }
-            },
-            {
-              path: 'params',
-              meta: { title: '参数设置' }
-            }
-          ]
-        }
       ]
     }
   },
