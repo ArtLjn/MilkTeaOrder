@@ -7,6 +7,12 @@
 			}
 		},
 		{
+			"path": "pages/product/detail",
+			"style": {
+				"navigationBarTitleText": "商品详情"
+			}
+		},
+		{
 			"path": "pages/menu/menu",
 			"style": {
 				"navigationBarTitleText": "菜单"

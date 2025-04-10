@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.practice.milkteaorderbackend.mapper.ProductSpecMapper">
+    <resultMap id="BaseResultMap" type="org.practice.milkteaorderbackend.entity.ProductSpec">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="product_id" property="productId" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="price" property="price" jdbcType="DECIMAL"/>
+        <result column="status" property="status" jdbcType="TINYINT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, product_id, name, price, status, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="org.practice.milkteaorderbackend.entity.ProductSpec" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_spec (
+            product_id, name, price, status
+        ) VALUES (
+            #{productId}, #{name}, #{price}, #{status}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="org.practice.milkteaorderbackend.entity.ProductSpec">
+        UPDATE product_spec
+        SET
+            product_id = #{productId},
+            name = #{name},
+            price = #{price},
+            status = #{status},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM product_spec WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM product_spec
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByProductId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM product_spec
+        WHERE product_id = #{productId}
+    </select>
+
+    <select id="selectByProductIdAndStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM product_spec
+        WHERE product_id = #{productId}
+        AND status = #{status}
+    </select>
+</mapper> 

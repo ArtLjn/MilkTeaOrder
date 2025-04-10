@@ -51,38 +51,7 @@
 					{ id: 4, name: '特调系列' }
 				],
 				products: [
-					{
-						id: 1,
-						name: '珍珠奶茶',
-						description: '香浓奶茶搭配弹性十足的珍珠',
-						price: '12',
-						image: '/static/products/pearl-milk-tea.jpg',
-						categoryId: 3
-					},
-					{
-						id: 2,
-						name: '水果茶',
-						description: '精选新鲜水果，清爽解暑',
-						price: '15',
-						image: '/static/products/fruit-tea.jpg',
-						categoryId: 2
-					},
-					{
-						id: 3,
-						name: '芝士奶盖',
-						description: '香浓芝士搭配清爽茶底',
-						price: '18',
-						image: '/static/products/cheese-tea.jpg',
-						categoryId: 4
-					},
-					{
-						id: 4,
-						name: '芒果冰沙',
-						description: '新鲜芒果制作，冰爽可口',
-						price: '16',
-						image: '/static/products/mango-smoothie.jpg',
-						categoryId: 2
-					}
+					
 				]
 			}
 		},
@@ -97,7 +66,33 @@
 				});
 			}
 		},
+		mounted() {
+			this.fetchProducts();
+		},
 		methods: {
+			async fetchProducts() {
+				try {
+					const response = await uni.request({
+						url: '/api/product/getAllProductsByStatus?status=1',
+						method: 'GET',
+					});
+					
+					if (response.statusCode === 200 && response.data.code === 200) {
+						this.products = response.data.list;
+					} else {
+						uni.showToast({
+							title: '获取商品列表失败',
+							icon: 'none'
+						});
+					}
+				} catch (error) {
+					console.error('获取商品列表失败:', error);
+					uni.showToast({
+						title: '获取商品列表失败',
+						icon: 'none'
+					});
+				}
+			},
 			switchCategory(categoryId) {
 				this.currentCategory = categoryId;
 			},

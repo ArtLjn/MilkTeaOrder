@@ -9,7 +9,7 @@
       <!-- Add category filter -->
       <div class="filter-container">
         <el-select v-model="selectedCategory" placeholder="选择分类" clearable @change="handleCategoryChange">
-          <el-option label="全部" value=""></el-option>
+          <el-option label="全部" :value="0"></el-option>
           <el-option label="奶茶" :value="1"></el-option>
           <el-option label="果茶" :value="2"></el-option>
           <el-option label="特调" :value="3"></el-option>
@@ -31,7 +31,7 @@
         style="width: 100%"
         height="500"
         border>
-        <el-table-column prop="name" label="商品名称" min-width="120"></el-table-column>
+        <el-table-column prop="name" label="商品名称" min-width="150"></el-table-column>
         <el-table-column prop="price" label="价格" width="100">
           <template slot-scope="scope">
             ¥{{ scope.row.price.toFixed(2) }}
@@ -43,10 +43,10 @@
           </template>
         </el-table-column>
         <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip></el-table-column>
-        <el-table-column label="商品图片" width="100">
+        <el-table-column label="商品图片" width="120">
           <template slot-scope="scope">
             <el-image 
-              style="width: 50px; height: 50px"
+              style="width: 60px; height: 60px"
               :src="scope.row.image"
               :preview-src-list="[scope.row.image]">
             </el-image>
@@ -59,9 +59,16 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column label="操作" width="380" fixed="right">
           <template slot-scope="scope">
-            <el-button size="mini" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button 
+              size="mini" 
+              type="primary" 
+              @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button 
+              size="mini" 
+              type="success" 
+              @click="handleSpecs(scope.row)">规格管理</el-button>
             <el-button 
               size="mini" 
               :type="scope.row.status ? 'warning' : 'success'"
@@ -69,7 +76,10 @@
             >
               {{ scope.row.status ? '下架' : '上架' }}
             </el-button>
-            <el-button size="mini" type="danger" @click="handleDelete(scope.row)">删除</el-button>
+            <el-button 
+              size="mini" 
+              type="danger" 
+              @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -384,7 +394,14 @@ export default {
         3: '特调'
       }
       return categoryMap[categoryId] || '未知'
-    }
+    },
+    // 跳转到规格管理
+    handleSpecs(row) {
+      this.$router.push({
+        path: '/product/specs',
+        query: { productId: row.id }
+      })
+    },
   },
   mounted() {
     this.loadProducts()

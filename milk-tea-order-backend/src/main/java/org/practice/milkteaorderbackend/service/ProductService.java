@@ -60,4 +60,10 @@ public interface ProductService {
      */
     Product updateProductStatus(Long id, Boolean status);
 
+    /**
+     * Get all products by status
+     * @param status status
+     * @return list of products
+     */
+    List<Product> getAllProductsByStatus(Integer status);
 }

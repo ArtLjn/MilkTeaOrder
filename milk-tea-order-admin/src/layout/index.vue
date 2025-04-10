@@ -119,6 +119,10 @@ export default {
               path: 'list',
               meta: { title: '商品列表' }
             },
+            {
+              path: 'specs',
+              meta: { title: '商品规格' }
+            }
           ]
         },
         {

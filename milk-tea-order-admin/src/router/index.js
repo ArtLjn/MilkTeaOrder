@@ -44,6 +44,12 @@ const routes = [
         name: 'ProductList',
         component: () => import('../views/products/list.vue'),
         meta: { title: '商品管理', icon: 'product' }
+      },
+      {
+        path: 'specs',
+        name: 'ProductSpecs',
+        component: () => import('../views/products/specs.vue'),
+        meta: { title: '商品规格', icon: 'el-icon-s-operation' }
       }
     ]
   },

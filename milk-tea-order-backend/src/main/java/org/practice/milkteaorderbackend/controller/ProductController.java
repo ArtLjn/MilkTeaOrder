@@ -56,4 +56,16 @@ public class ProductController {
         productService.deleteProduct(id);
         return Result.success(null);
     }
+
+    @GetMapping("/getAllProductsByStatus")
+    public Result<Product> getAllProductsByStatus(@RequestParam Integer status) {
+        List<Product> products = productService.getAllProductsByStatus(status);
+        return Result.success(null,products);
+    }
+
+    @GetMapping("/getProductById")
+    public Result<Product> getProductById(@RequestParam Long id) {
+        Product product = productService.getProductById(id);
+        return Result.success(product);
+    }
 }

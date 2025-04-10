@@ -46,26 +46,7 @@
 					{ name: '奶茶系列', icon: '/static/icons/奶茶.png' },
 					{ name: '特调系列', icon: '/static/icons/特调.png' }
 				],
-				recommendProducts: [
-					{
-						id: 1,
-						name: '珍珠奶茶',
-						price: '12',
-						image: '/static/products/pearl-milk-tea.jpg'
-					},
-					{
-						id: 2,
-						name: '水果茶',
-						price: '15',
-						image: '/static/products/fruit-tea.jpg'
-					},
-					{
-						id: 3,
-						name: '芝士奶盖',
-						price: '18',
-						image: '/static/products/cheese-tea.jpg'
-					}
-				]
+				recommendProducts: []
 			}
 		},
 		methods: {
@@ -76,9 +57,35 @@
 			},
 			goToDetail(product) {
 				uni.navigateTo({
-					url: '/pages/menu/menu?id=' + product.id
+					url: '/pages/product/detail?id=' + product.id
 				})
+			},
+			async fetchProducts() {
+				try {
+					const response = await uni.request({
+						url: '/api/product/getAllProductsByStatus?status=1',
+						method: 'GET',
+					});
+					
+					if (response.statusCode === 200 && response.data.code === 200) {
+						this.recommendProducts = response.data.list;
+					} else {
+						uni.showToast({
+							title: '获取商品列表失败',
+							icon: 'none'
+						});
+					}
+				} catch (error) {
+					console.error('获取商品列表失败:', error);
+					uni.showToast({
+						title: '获取商品列表失败',
+						icon: 'none'
+					});
+				}
 			}
+		},
+		onLoad() {
+			this.fetchProducts();
 		}
 	}
 </script>

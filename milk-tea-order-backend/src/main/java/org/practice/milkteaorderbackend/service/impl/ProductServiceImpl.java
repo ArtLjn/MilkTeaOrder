@@ -8,6 +8,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -18,7 +19,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Product getProductById(Long id) {
-        return null;
+        return productMapper.selectById(id);
     }
 
     @Override
@@ -71,5 +72,10 @@ public class ProductServiceImpl implements ProductService {
             throw new RuntimeException("Failed to update product status");
         }
         return product;
+    }
+
+    @Override
+    public List<Product> getAllProductsByStatus(Integer status) {
+        return productMapper.selectByStatus(status);
     }
 }
