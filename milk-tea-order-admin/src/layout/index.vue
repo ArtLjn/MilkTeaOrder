@@ -4,7 +4,7 @@
       <div class="logo-container">
         <router-link to="/" class="logo-link">
           <img src="../assets/logo.png" alt="Logo" class="logo-img">
-          <span v-show="!isCollapse" class="logo-text">奶茶点单后台</span>
+          <span v-show="!isCollapse" class="logo-text">易点奶茶后台</span>
         </router-link>
       </div>
       
@@ -108,10 +108,6 @@ export default {
             {
               path: 'list',
               meta: { title: '订单列表' }
-            },
-            {
-              path: 'statistics',
-              meta: { title: '订单统计' }
             }
           ]
         },
@@ -141,24 +137,6 @@ export default {
               path: 'list',
               meta: { title: '会员列表' }
             },
-            {
-              path: 'level',
-              meta: { title: '会员等级' }
-            }
-          ]
-        },
-        {
-          path: '/marketing',
-          meta: { title: '营销管理', icon: 'el-icon-present' },
-          children: [
-            {
-              path: 'coupon',
-              meta: { title: '优惠券' }
-            },
-            {
-              path: 'activity',
-              meta: { title: '活动管理' }
-            }
           ]
         },
         {

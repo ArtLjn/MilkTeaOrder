@@ -7,6 +7,8 @@ import org.practice.milkteaorderbackend.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
@@ -53,5 +55,11 @@ public class UserController {
         } catch (Exception e) {
             return Result.error(e.getMessage());
         }
+    }
+
+    @GetMapping("/all")
+    public Result<List<User>> getAllUsers() {
+        List<User> users = userService.getAllUsers();
+        return Result.success(users);
     }
 } 

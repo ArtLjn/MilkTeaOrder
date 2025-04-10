@@ -6,7 +6,7 @@
           <div class="logo">
             <i class="el-icon-coffee-cup"></i>
           </div>
-          <h1>奶茶点单后台</h1>
+          <h1>易点奶茶后台</h1>
         </div>
 
         <el-form
@@ -73,8 +73,8 @@ export default {
   data() {
     return {
       loginForm: {
-        username: '',
-        password: ''
+        username: 'admin',
+        password: 'admin'
       },
       loginRules: {
         username: [{ required: true, trigger: 'blur', message: '请输入用户名' }],

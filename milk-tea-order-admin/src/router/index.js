@@ -24,7 +24,7 @@ const routes = [
     ]
   },
   {
-    path: '/orders',
+    path: '/order',
     component: Layout,
     children: [
       {
@@ -36,7 +36,7 @@ const routes = [
     ]
   },
   {
-    path: '/products',
+    path: '/product',
     component: Layout,
     children: [
       {
@@ -44,6 +44,18 @@ const routes = [
         name: 'ProductList',
         component: () => import('../views/products/list.vue'),
         meta: { title: '商品管理', icon: 'product' }
+      }
+    ]
+  },
+  {
+    path:"/member",
+    component: Layout,
+    children: [
+      {
+        path: 'list',
+        name: 'MemberList',
+        component: () => import('../views/members/list.vue'),
+        meta: { title: '会员管理', icon: 'member' }
       }
     ]
   }

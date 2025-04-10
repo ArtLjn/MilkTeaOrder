@@ -48,4 +48,10 @@
     <delete id="deleteById">
         DELETE FROM user WHERE id = #{id}
     </delete>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user
+    </select>
 </mapper> 

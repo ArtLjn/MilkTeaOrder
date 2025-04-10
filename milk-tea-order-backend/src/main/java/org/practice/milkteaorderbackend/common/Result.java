@@ -7,7 +7,7 @@ public class Result<T> {
     private Integer code;
     private String message;
     private T data;
-
+    private Object list;
     public static <T> Result<T> success(T data) {
         Result<T> result = new Result<>();
         result.setCode(200);
@@ -27,6 +27,15 @@ public class Result<T> {
         Result<T> result = new Result<>();
         result.setCode(code);
         result.setMessage(message);
+        return result;
+    }
+
+    public static <T> Result<T> success(T data, Object list) {
+        Result<T> result = new Result<>();
+        result.setCode(200);
+        result.setMessage("success");
+        result.setData(data);
+        result.setList(list);
         return result;
     }
 } 

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.practice.milkteaorderbackend.mapper.ProductMapper">
+    <resultMap id="BaseResultMap" type="org.practice.milkteaorderbackend.entity.Product">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="category_id" property="categoryId" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="image" property="image" jdbcType="VARCHAR"/>
+        <result column="price" property="price" jdbcType="DECIMAL"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="TINYINT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, category_id, name, image, price, description, status, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="org.practice.milkteaorderbackend.entity.Product" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product (
+            category_id, name, image, price, description, status
+        ) VALUES (
+            #{categoryId}, #{name}, #{image}, #{price}, #{description}, #{status}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="org.practice.milkteaorderbackend.entity.Product">
+        UPDATE product
+        SET
+            category_id = #{categoryId},
+            name = #{name},
+            image = #{image},
+            price = #{price},
+            description = #{description},
+            status = #{status},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM product WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM product
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM product
+    </select>
+
+    <select id="selectByCategoryId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM product
+        WHERE category_id = #{categoryId}
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM product
+        WHERE status = #{status}
+    </select>
+</mapper> 
