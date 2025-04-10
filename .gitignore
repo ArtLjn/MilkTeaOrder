@@ -1,0 +1,10 @@
+.idea
+.vscode
+.DS_Store
+.env
+.env.local
+.env.development
+.env.production
+./milk-tea-order-admin/node_modules
+./milk-tea-order-ui/node_modules
+./milk-tea-order-admin/.idea
