@@ -43,31 +43,53 @@
 	export default {
 		data() {
 			return {
-				addressList: [
-					{
-						id: 1,
-						name: '张三',
-						phone: '13800138000',
-						province: '广东省',
-						city: '深圳市',
-						district: '南山区',
-						detail: '科技园南区8栋101',
-						isDefault: true
-					},
-					{
-						id: 2,
-						name: '李四',
-						phone: '13800138001',
-						province: '广东省',
-						city: '深圳市',
-						district: '福田区',
-						detail: '福田中心区1栋202',
-						isDefault: false
-					}
-				]
+				addressList: []
 			}
 		},
+		onShow() {
+			// 每次显示页面时获取最新地址列表
+			this.getAddressList();
+		},
 		methods: {
+			// 获取地址列表
+			getAddressList() {
+				const userId = uni.getStorageSync('user').id;
+				uni.request({
+					url: '/api/addresses/list',
+					method: 'GET',
+					data: {
+						userId: userId
+					},
+					success: (res) => {
+						if (res.data.code === 200) {
+							// 处理返回的数据，将snake_case转为camelCase
+							this.addressList = res.data.data.map(item => ({
+								id: item.id,
+								userId: item.user_id,
+								name: item.name,
+								phone: item.phone,
+								province: item.province,
+								city: item.city,
+								district: item.district,
+								detail: item.detail,
+								isDefault: item.is_default
+							}));
+						} else {
+							uni.showToast({
+								title: res.data.message || '获取地址列表失败',
+								icon: 'none'
+							});
+						}
+					},
+					fail: () => {
+						uni.showToast({
+							title: '网络错误，请稍后重试',
+							icon: 'none'
+						});
+					}
+				});
+			},
+			
 			// 选择地址
 			selectAddress(address) {
 				// 如果是从订单页面进入，选择后返回
@@ -81,12 +103,40 @@
 			
 			// 设为默认地址
 			setDefault(address) {
-				this.addressList.forEach(item => {
-					item.isDefault = item.id === address.id;
+				uni.showLoading({
+					title: '设置中...'
 				});
-				uni.showToast({
-					title: '设置成功',
-					icon: 'success'
+				
+				const userId = uni.getStorageSync('user').id;
+				
+				uni.request({
+					url: `/api/addresses/setDefault?userId=${userId}&addressId=${address.id}`,
+					method: 'PUT',
+					success: (res) => {
+						uni.hideLoading();
+						if (res.data.code === 200) {
+							// 更新本地数据
+							this.addressList.forEach(item => {
+								item.isDefault = item.id === address.id;
+							});
+							uni.showToast({
+								title: '设置成功',
+								icon: 'success'
+							});
+						} else {
+							uni.showToast({
+								title: res.data.message || '设置失败',
+								icon: 'none'
+							});
+						}
+					},
+					fail: () => {
+						uni.hideLoading();
+						uni.showToast({
+							title: '网络错误，请稍后重试',
+							icon: 'none'
+						});
+					}
 				});
 			},
 			
@@ -104,14 +154,39 @@
 					content: '确定要删除该地址吗？',
 					success: (res) => {
 						if (res.confirm) {
-							const index = this.addressList.findIndex(item => item.id === address.id);
-							if (index > -1) {
-								this.addressList.splice(index, 1);
-								uni.showToast({
-									title: '删除成功',
-									icon: 'success'
-								});
-							}
+							uni.showLoading({
+								title: '删除中...'
+							});
+							
+							uni.request({
+								url: `/api/addresses/delete?id=${address.id}`,
+								method: 'DELETE',
+								success: (res) => {
+									uni.hideLoading();
+									if (res.data.code === 200) {
+										const index = this.addressList.findIndex(item => item.id === address.id);
+										if (index > -1) {
+											this.addressList.splice(index, 1);
+											uni.showToast({
+												title: '删除成功',
+												icon: 'success'
+											});
+										}
+									} else {
+										uni.showToast({
+											title: res.data.message || '删除失败',
+											icon: 'none'
+										});
+									}
+								},
+								fail: () => {
+									uni.hideLoading();
+									uni.showToast({
+										title: '网络错误，请稍后重试',
+										icon: 'none'
+									});
+								}
+							});
 						}
 					}
 				});

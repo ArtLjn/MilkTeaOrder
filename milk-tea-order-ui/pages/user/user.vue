@@ -77,10 +77,10 @@
 					avatar: ''
 				},
 				orderTypes: [
-					{ name: '待付款', icon: '/static/icons/pending.png', status: 'pending' },
-					{ name: '制作中', icon: '/static/icons/processing.png', status: 'processing' },
-					{ name: '已完成', icon: '/static/icons/completed.png', status: 'completed' },
-					{ name: '退款/售后', icon: '/static/icons/refund.png', status: 'refund' }
+					{ name: '待付款', icon: '/static/icons/待付款.png', status: 'pending' },
+					{ name: '制作中', icon: '/static/icons/制作中.png', status: 'processing' },
+					{ name: '已完成', icon: '/static/icons/已完成.png', status: 'completed' },
+					{ name: '退款/售后', icon: '/static/icons/售后.png', status: 'refund' }
 				]
 			}
 		},

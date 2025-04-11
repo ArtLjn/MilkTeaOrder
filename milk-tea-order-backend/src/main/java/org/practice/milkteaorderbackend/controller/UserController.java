@@ -62,4 +62,14 @@ public class UserController {
         List<User> users = userService.getAllUsers();
         return Result.success(users);
     }
+
+    @PutMapping("/update")
+    public Result<User> updateUser(@RequestBody User user) {
+        try {
+            userService.updateUser(user);
+            return Result.success(user);
+        } catch (Exception e) {
+            return Result.error(e.getMessage());
+        }
+    }
 } 

@@ -1,1 +1,5 @@
-{}
+{
+  "dependencies": {
+    "element-china-area-data": "^6.1.0"
+  }
+}

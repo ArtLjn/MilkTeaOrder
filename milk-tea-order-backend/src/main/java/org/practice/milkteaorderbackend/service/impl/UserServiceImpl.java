@@ -49,17 +49,17 @@ public class UserServiceImpl implements UserService {
     
     @Override
     public void updateUser(User user) {
-//        User existingUser = userMapper.selectById(user.getId());
-//        if (existingUser == null) {
-//            throw new RuntimeException("User not found");
-//        }
-//
-//        // If password is being updated, encrypt it
-//        if (user.getPassword() != null && !user.getPassword().equals(existingUser.getPassword())) {
-//            user.setPassword(DigestUtils.md5DigestAsHex(user.getPassword().getBytes()));
-//        }
-//
-//        userMapper.update(user);
+        User existingUser = userMapper.selectById((long) user.getId());
+        if (existingUser == null) {
+            throw new RuntimeException("User not found");
+        }
+
+        // If password is being updated, encrypt it
+        if (user.getPassword() != null && !user.getPassword().equals(existingUser.getPassword())) {
+            user.setPassword(DigestUtils.md5DigestAsHex(user.getPassword().getBytes()));
+        }
+
+        userMapper.update(user);
     }
 
     @Override

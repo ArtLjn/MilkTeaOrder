@@ -296,20 +296,25 @@ export default {
       })
     }
   },
+  mounted() {
+    this.loadProducts()
+    // 从路由参数中获取商品ID
+    const productId = this.$route.query.productId
+    if (productId) {
+      this.selectedProduct = Number(productId)
+      this.loadSpecs()
+    }
+  },
   watch: {
-    // 监听路由参数变化
     '$route.query.productId': {
-      handler(newProductId) {
-        if (newProductId) {
-          this.selectedProduct = Number(newProductId)
+      handler(newVal) {
+        if (newVal) {
+          this.selectedProduct = Number(newVal)
           this.loadSpecs()
         }
       },
       immediate: true
     }
-  },
-  mounted() {
-    this.loadProducts()
   }
 }
 </script>

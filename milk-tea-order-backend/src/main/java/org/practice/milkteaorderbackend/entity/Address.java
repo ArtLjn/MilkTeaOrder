@@ -1,6 +1,9 @@
 package org.practice.milkteaorderbackend.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * @author ljn
@@ -9,6 +12,8 @@ import lombok.Data;
  */
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class Address {
     private int id;// 地址ID
     private int user_id;// 用户id
@@ -18,5 +23,7 @@ public class Address {
     private String city; // 市
     private String district; // 区
     private String detail; // 详细地址
+
+    @JsonProperty("is_default")
     private boolean is_default;    // 是否为默认地址
 }

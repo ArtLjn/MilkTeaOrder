@@ -1,13 +1,13 @@
 {
-  "hash": "9d786a75",
+  "hash": "4a947ed8",
   "configHash": "5880ee67",
-  "lockfileHash": "3d50bb56",
-  "browserHash": "c2fd05be",
+  "lockfileHash": "2a6d1ea9",
+  "browserHash": "019b39fa",
   "optimized": {
-    "axios": {
-      "src": "../../../../../node_modules/axios/index.js",
-      "file": "axios.js",
-      "fileHash": "2db3e937",
+    "element-china-area-data": {
+      "src": "../../../../../node_modules/element-china-area-data/dist/element-china-area-data.mjs",
+      "file": "element-china-area-data.js",
+      "fileHash": "8493c300",
       "needsInterop": false
     }
   },

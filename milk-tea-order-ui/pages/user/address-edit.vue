@@ -11,9 +11,9 @@
 			</view>
 			<view class="form-item">
 				<text class="label">所在地区</text>
-				<picker mode="region" @change="handleRegionChange" :value="[form.province, form.city, form.district]">
+				<picker mode="multiSelector" @change="handleRegionChange" @columnchange="handleColumnChange" :value="regionIndex" :range="regionColumns">
 					<view class="picker">
-						<text v-if="form.province">{{form.province}} {{form.city}} {{form.district}}</text>
+						<text v-if="form.province && form.city && form.district">{{form.province}} {{form.city}} {{form.district}}</text>
 						<text v-else class="placeholder">请选择所在地区</text>
 						<text class="iconfont icon-right"></text>
 					</view>
@@ -34,10 +34,15 @@
 </template>
 
 <script>
+	import { city } from '@/util/city.js'
+	
 	export default {
 		data() {
 			return {
 				id: null,
+				region: [],
+				regionIndex: [0, 0, 0],
+				regionColumns: [[], [], []],
 				form: {
 					name: '',
 					phone: '',
@@ -52,33 +57,152 @@
 		onLoad(options) {
 			if (options.id) {
 				this.id = options.id;
-				// 获取地址详情
 				this.getAddressDetail();
 			}
+			// 初始化地区选择器数据
+			this.region = city;
+			this.initRegionData();
 		},
 		methods: {
-			// 获取地址详情
-			getAddressDetail() {
-				// 这里模拟从服务器获取数据
-				const address = {
-					id: this.id,
-					name: '张三',
-					phone: '13800138000',
-					province: '广东省',
-					city: '深圳市',
-					district: '南山区',
-					detail: '科技园南区8栋101',
-					isDefault: true
-				};
-				this.form = { ...address };
+			// 初始化地区数据
+			initRegionData() {
+				try {
+					// 第一列：省份
+					this.regionColumns[0] = this.region.map(item => item.name);
+					
+					// 第二列：城市
+					if (this.region[0] && this.region[0].city) {
+						this.regionColumns[1] = this.region[0].city.map(item => item.name);
+					}
+					
+					// 第三列：区县
+					if (this.region[0] && this.region[0].city && this.region[0].city[0]) {
+						this.regionColumns[2] = this.region[0].city[0].area || [];
+					}
+				} catch (error) {
+					console.error('初始化地区数据失败:', error);
+					uni.showToast({
+						title: '地区数据加载失败',
+						icon: 'none'
+					});
+				}
+			},
+			
+			// 列改变时触发
+			handleColumnChange(e) {
+				try {
+					const { column, value } = e.detail;
+					
+					if (column === 0) {
+						// 省份改变，更新城市列表
+						this.regionIndex[0] = value;
+						this.regionIndex[1] = 0;
+						this.regionIndex[2] = 0;
+						
+						if (this.region[value] && this.region[value].city) {
+							this.regionColumns[1] = this.region[value].city.map(item => item.name);
+							this.regionColumns[2] = this.region[value].city[0].area || [];
+						}
+					} else if (column === 1) {
+						// 城市改变，更新区县列表
+						this.regionIndex[1] = value;
+						this.regionIndex[2] = 0;
+						
+						if (this.region[this.regionIndex[0]] && 
+							this.region[this.regionIndex[0]].city[value]) {
+							this.regionColumns[2] = this.region[this.regionIndex[0]].city[value].area || [];
+						}
+					} else {
+						// 区县改变
+						this.regionIndex[2] = value;
+					}
+				} catch (error) {
+					console.error('地区选择器列改变处理失败:', error);
+					uni.showToast({
+						title: '地区选择失败',
+						icon: 'none'
+					});
+				}
 			},
 			
 			// 地区选择改变
 			handleRegionChange(e) {
-				const [province, city, district] = e.detail.value;
-				this.form.province = province;
-				this.form.city = city;
-				this.form.district = district;
+				try {
+					const [provinceIndex, cityIndex, districtIndex] = e.detail.value;
+					
+					const province = this.region[provinceIndex];
+					const city = province.city[cityIndex];
+					const district = city.area[districtIndex];
+					
+					if (province && city && district) {
+						this.form.province = province.name;
+						this.form.city = city.name;
+						this.form.district = district;
+					} else {
+						throw new Error('地区数据不完整');
+					}
+				} catch (error) {
+					console.error('地区选择处理失败:', error);
+					uni.showToast({
+						title: '地区选择失败',
+						icon: 'none'
+					});
+				}
+			},
+			
+			// 获取地址详情
+			getAddressDetail() {
+				uni.showLoading({
+					title: '加载中...'
+				});
+				
+				uni.request({
+					url: `/api/addresses/detail?id=${this.id}`,
+					method: 'GET',
+					success: (res) => {
+						uni.hideLoading();
+						if (res.data.code === 200) {
+							const address = res.data.data;
+							// 将snake_case转为camelCase
+							this.form = {
+								name: address.name,
+								phone: address.phone,
+								province: address.province,
+								city: address.city,
+								district: address.district,
+								detail: address.detail,
+								isDefault: address.is_default
+							};
+							
+							// 根据地址信息找到对应的地区索引
+							const provinceIndex = this.region.findIndex(p => p.name === address.province);
+							if (provinceIndex !== -1) {
+								const cityIndex = this.region[provinceIndex].city.findIndex(c => c.name === address.city);
+								if (cityIndex !== -1) {
+									const districtIndex = this.region[provinceIndex].city[cityIndex].area.findIndex(d => d === address.district);
+									if (districtIndex !== -1) {
+										this.regionIndex = [provinceIndex, cityIndex, districtIndex];
+										// 更新选择器数据
+										this.regionColumns[1] = this.region[provinceIndex].city.map(item => item.name);
+										this.regionColumns[2] = this.region[provinceIndex].city[cityIndex].area;
+									}
+								}
+							}
+						} else {
+							uni.showToast({
+								title: res.data.message || '获取地址详情失败',
+								icon: 'none'
+							});
+						}
+					},
+					fail: () => {
+						uni.hideLoading();
+						uni.showToast({
+							title: '网络错误，请稍后重试',
+							icon: 'none'
+						});
+					}
+				});
 			},
 			
 			// 默认地址改变
@@ -130,17 +254,52 @@
 					title: '保存中...'
 				});
 				
-				// 模拟保存
-				setTimeout(() => {
-					uni.hideLoading();
-					uni.showToast({
-						title: '保存成功',
-						icon: 'success'
-					});
-					setTimeout(() => {
-						uni.navigateBack();
-					}, 1500);
-				}, 1000);
+				// 构造请求数据
+				const requestData = {
+					user_id: uni.getStorageSync('user').id,
+					name: this.form.name,
+					phone: this.form.phone,
+					province: this.form.province,
+					city: this.form.city,
+					district: this.form.district,
+					detail: this.form.detail,
+					is_default: this.form.isDefault
+				};
+				
+				// 根据是否有id决定是新增还是更新
+				const url = this.id ? `/api/addresses/update?id=${this.id}` : '/api/addresses/add';
+				const method = this.id ? 'PUT' : 'POST';
+				
+				// 发送请求
+				uni.request({
+					url: url,
+					method: method,
+					data: requestData,
+					success: (res) => {
+						uni.hideLoading();
+						if (res.data.code === 200) {
+							uni.showToast({
+								title: '保存成功',
+								icon: 'success'
+							});
+							setTimeout(() => {
+								uni.navigateBack();
+							}, 1500);
+						} else {
+							uni.showToast({
+								title: res.data.message || '保存失败',
+								icon: 'none'
+							});
+						}
+					},
+					fail: () => {
+						uni.hideLoading();
+						uni.showToast({
+							title: '网络错误，请稍后重试',
+							icon: 'none'
+						});
+					}
+				});
 			}
 		}
 	}

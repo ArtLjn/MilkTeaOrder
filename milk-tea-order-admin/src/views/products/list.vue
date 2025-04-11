@@ -378,7 +378,7 @@ export default {
       return validation.valid
     },
     loadProducts() {
-      get('/api/product/getAllProduct')
+      return get('/api/product/getAllProduct')
         .then(response => {
           this.products = response.list
         })
@@ -397,9 +397,11 @@ export default {
     },
     // 跳转到规格管理
     handleSpecs(row) {
-      this.$router.push({
-        path: '/product/specs',
-        query: { productId: row.id }
+      this.loadProducts().then(() => {
+        this.$router.push({
+          path: '/product/specs',
+          query: { productId: row.id }
+        })
       })
     },
   },
