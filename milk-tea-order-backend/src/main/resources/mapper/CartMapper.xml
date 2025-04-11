@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.practice.milkteaorderbackend.mapper.CartMapper">
+    
+    <resultMap id="BaseResultMap" type="org.practice.milkteaorderbackend.entity.Cart">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="product_id" property="productId"/>
+        <result column="spec_id" property="specId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="temperature" property="temperature"/>
+        <result column="sweetness" property="sweetness"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 关联商品信息 -->
+        <association property="product" javaType="org.practice.milkteaorderbackend.entity.Product">
+            <id column="p_id" property="id"/>
+            <result column="p_name" property="name"/>
+            <result column="p_price" property="price"/>
+            <result column="p_image" property="image"/>
+            <result column="p_description" property="description"/>
+        </association>
+        <!-- 关联规格信息 -->
+        <association property="spec" javaType="org.practice.milkteaorderbackend.entity.ProductSpec">
+            <id column="s_id" property="id"/>
+            <result column="s_name" property="name"/>
+            <result column="s_price" property="price"/>
+        </association>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        c.id, c.user_id, c.product_id, c.spec_id, c.quantity, c.temperature, c.sweetness, c.create_time, c.update_time,
+        p.id as p_id, p.name as p_name, p.price as p_price, p.image as p_image, p.description as p_description,
+        s.id as s_id, s.name as s_name, s.price as s_price
+    </sql>
+
+    <insert id="insert" parameterType="org.practice.milkteaorderbackend.entity.Cart" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO cart (user_id, product_id, spec_id, quantity, temperature, sweetness)
+        VALUES (#{userId}, #{productId}, #{specId}, #{quantity}, #{temperature}, #{sweetness})
+    </insert>
+
+    <update id="update" parameterType="org.practice.milkteaorderbackend.entity.Cart">
+        UPDATE cart
+        SET quantity = #{quantity},
+            temperature = #{temperature},
+            sweetness = #{sweetness},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM cart WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM cart c
+        LEFT JOIN product p ON c.product_id = p.id
+        LEFT JOIN product_spec s ON c.spec_id = s.id
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM cart c
+        LEFT JOIN product p ON c.product_id = p.id
+        LEFT JOIN product_spec s ON c.spec_id = s.id
+        WHERE c.user_id = #{userId}
+    </select>
+
+    <select id="selectByUserAndProduct" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM cart c
+        LEFT JOIN product p ON c.product_id = p.id
+        LEFT JOIN product_spec s ON c.spec_id = s.id
+        WHERE c.user_id = #{userId}
+        AND c.product_id = #{productId}
+        AND c.spec_id = #{specId}
+    </select>
+
+</mapper> 

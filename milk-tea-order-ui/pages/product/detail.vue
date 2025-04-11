@@ -199,16 +199,39 @@
 					return;
 				}
 				
-				const cartItem = {
+				const cartData = {
+					userId: uni.getStorageSync('user').id, // 从本地存储获取用户ID
 					productId: this.product.id,
+					specId: this.selectedSpecs.size,
 					quantity: this.quantity,
-					specs: this.selectedSpecs
+					temperature: this.selectedSpecs.temperature,
+					sweetness: this.selectedSpecs.sugar
 				};
 				
-				// TODO: 调用添加购物车API
-				uni.showToast({
-					title: '已加入购物车',
-					icon: 'success'
+				uni.request({
+					url: '/api/cart/add',
+					method: 'POST',
+					data: cartData,
+					success: (res) => {
+						if (res.statusCode === 200 && res.data.code === 200) {
+							uni.showToast({
+								title: '已加入购物车',
+								icon: 'success'
+							});
+						} else {
+							uni.showToast({
+								title: res.data.message || '加入购物车失败',
+								icon: 'none'
+							});
+						}
+					},
+					fail: (err) => {
+						console.error('加入购物车失败:', err);
+						uni.showToast({
+							title: '加入购物车失败',
+							icon: 'none'
+						});
+					}
 				});
 			},
 			buyNow() {
