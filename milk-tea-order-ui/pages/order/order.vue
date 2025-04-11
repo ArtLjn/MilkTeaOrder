@@ -165,9 +165,8 @@
 						if (res.confirm) {
 							try {
 								const response = await uni.request({
-									url: '/api/orders/cancel',
+									url: '/api/orders/cancel?id='+orderId,
 									method: 'PUT',
-									data: { id: orderId }
 								});
 
 								if (response.statusCode === 200 && response.data.code === 200) {
@@ -193,10 +192,33 @@
 					}
 				});
 			},
-			payOrder(orderId) {
-				uni.navigateTo({
-					url: '/pages/payment/payment?orderId=' + orderId
-				});
+			async payOrder(orderId) {
+				try {
+					const response = await uni.request({
+						url: '/api/orders/pay?id=' + orderId,
+						method: 'PUT'
+					});
+
+					if (response.statusCode === 200 && response.data.code === 200) {
+						uni.showToast({
+							title: '支付成功',
+							icon: 'success'
+						});
+						// 刷新订单列表
+						this.fetchOrders();
+					} else {
+						uni.showToast({
+							title: response.data.message || '支付失败',
+							icon: 'none'
+						});
+					}
+				} catch (error) {
+					console.error('支付失败:', error);
+					uni.showToast({
+						title: '支付失败',
+						icon: 'none'
+					});
+				}
 			},
 			reorder(orderId) {
 				uni.navigateTo({

@@ -7,6 +7,18 @@
         id, user_id, user_name, user_phone, address, total_amount, status, remark, create_time
     </sql>
 
+    <resultMap id="BaseResultMap" type="org.practice.milkteaorderbackend.entity.Orders">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_phone" property="userPhone"/>
+        <result column="address" property="address"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
     <!-- 插入订单 -->
     <insert id="insert" parameterType="org.practice.milkteaorderbackend.entity.Orders" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO orders (
@@ -17,33 +29,35 @@
     </insert>
 
     <!-- 根据ID查询订单 -->
-    <select id="selectById" resultType="org.practice.milkteaorderbackend.entity.Orders">
-        SELECT 
-            <include refid="Base_Column_List" />
-        FROM orders
-        WHERE id = #{id}
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM orders WHERE id = #{id}
     </select>
 
     <!-- 根据用户ID查询订单列表 -->
-    <select id="selectByUserId" resultType="org.practice.milkteaorderbackend.entity.Orders">
-        SELECT 
-            <include refid="Base_Column_List" />
-        FROM orders
-        WHERE user_id = #{userId}
-        ORDER BY create_time DESC
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM orders WHERE user_id = #{userId} ORDER BY create_time DESC
     </select>
 
     <!-- 更新订单状态 -->
     <update id="updateStatus">
-        UPDATE orders
-        SET status = #{status}
-        WHERE id = #{id}
+        UPDATE orders SET status = #{status} WHERE id = #{id}
     </update>
 
     <!-- 删除订单 -->
     <delete id="deleteById">
-        DELETE FROM orders
-        WHERE id = #{id}
+        DELETE FROM orders WHERE id = #{id}
     </delete>
+
+    <select id="selectAllWithPagination" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM orders
+        ORDER BY create_time DESC
+        LIMIT #{offset,jdbcType=INTEGER}, #{limit,jdbcType=INTEGER}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*)
+        FROM orders
+    </select>
 
 </mapper> 

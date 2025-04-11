@@ -141,4 +141,25 @@ public class OrdersServiceImpl implements OrdersService {
         int result = ordersMapper.updateStatus(id, 1);
         return result > 0;
     }
+
+    @Override
+    public List<Orders> getAllOrders(Integer page, Integer size) {
+        // 计算偏移量
+        int offset = (page - 1) * size;
+        // 获取分页订单列表
+        List<Orders> orders = ordersMapper.selectAllWithPagination(offset, size);
+        // 为每个订单获取订单项
+        for (Orders order : orders) {
+            List<OrderItems> items = orderItemsService.getOrderItemsByOrderId(order.getId());
+            // 获取商品图片信息
+            enrichOrderItemsWithProductImages(items);
+            order.setItems(items);
+        }
+        return orders;
+    }
+
+    @Override
+    public int getTotalOrders() {
+        return ordersMapper.countAll();
+    }
 } 

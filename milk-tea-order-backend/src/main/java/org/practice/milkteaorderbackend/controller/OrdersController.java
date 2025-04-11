@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -83,5 +85,20 @@ public class OrdersController {
             return Result.success("更新成功");
         }
         return Result.error("更新失败");
+    }
+
+    /**
+     * 获取所有订单（分页）
+     */
+    @GetMapping("/all")
+    public Result<Map<String, Object>> getAllOrders(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer size) {
+        List<Orders> orders = ordersService.getAllOrders(page, size);
+        int total = ordersService.getTotalOrders();
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", orders);
+        result.put("total", total);
+        return Result.success(result);
     }
 } 

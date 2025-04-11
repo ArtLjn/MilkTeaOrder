@@ -27,6 +27,20 @@ public interface OrdersService {
     List<Orders> getOrdersByUserId(Long userId);
 
     /**
+     * 获取所有订单（分页）
+     * @param page 页码
+     * @param size 每页大小
+     * @return 订单列表
+     */
+    List<Orders> getAllOrders(Integer page, Integer size);
+
+    /**
+     * 获取订单总数
+     * @return 订单总数
+     */
+    int getTotalOrders();
+
+    /**
      * 更新订单状态
      * @param id 订单ID
      * @param status 订单状态
