@@ -92,12 +92,16 @@
 			
 			// 选择地址
 			selectAddress(address) {
-				// 如果是从订单页面进入，选择后返回
-				const pages = getCurrentPages();
-				const prevPage = pages[pages.length - 2];
-				if (prevPage && prevPage.route.includes('order')) {
-					uni.$emit('selectAddress', address);
+				if (this.$route.query.select) {
+					// 保存选中的地址到本地存储
+					uni.setStorageSync('selectedAddress', address);
+					// 返回上一页
 					uni.navigateBack();
+				} else {
+					// 正常编辑地址
+					uni.navigateTo({
+						url: '/pages/user/address-edit?id=' + address.id
+					});
 				}
 			},
 			
@@ -123,6 +127,11 @@
 								title: '设置成功',
 								icon: 'success'
 							});
+							
+							// 如果是从订单页面进入，更新选中的地址
+							if (this.$route.query.select) {
+								uni.setStorageSync('selectedAddress', address);
+							}
 						} else {
 							uni.showToast({
 								title: res.data.message || '设置失败',

@@ -243,15 +243,25 @@
 					return;
 				}
 				
+				const selectedSize = this.sizeOptions.find(item => item.id === this.selectedSpecs.size);
 				const orderInfo = {
-					productId: this.product.id,
-					quantity: this.quantity,
-					specs: this.selectedSpecs
+					product: {
+						id: this.product.id,
+						name: this.product.name,
+						image: this.product.image
+					},
+					specs: {
+						size: this.selectedSpecs.size,
+						sizeName: selectedSize.name,
+						price: selectedSize.price,
+						temperature: this.selectedSpecs.temperature,
+						sugar: this.selectedSpecs.sugar
+					},
+					quantity: this.quantity
 				};
 				
-				// TODO: 跳转到订单确认页面
 				uni.navigateTo({
-					url: '/pages/order/confirm?orderInfo=' + JSON.stringify(orderInfo)
+					url: '/pages/order/confirm?orderInfo=' + encodeURIComponent(JSON.stringify(orderInfo))
 				});
 			}
 		},
@@ -341,6 +351,10 @@
 		background-color: #FF6B81;
 		color: #fff;
 		border-color: #FF6B81;
+	}
+	
+	.specs-item.active .size-price {
+		color: #fff;
 	}
 	
 	.size-price {

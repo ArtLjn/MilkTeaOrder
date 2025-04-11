@@ -11,16 +11,16 @@
     <view v-else class="cart-list">
       <view v-for="(item, index) in cartItems" :key="index" class="cart-item">
         <view class="item-left">
-          <checkbox :checked="item.selected" @click="toggleSelect(index)" />
-          <image :src="item.product.image" mode="aspectFill" class="item-image"></image>
+          <checkbox :checked="item.selected" @click.stop="toggleSelect(index)" />
+          <image :src="item.product.image" mode="aspectFill" class="item-image" @click="goToDetail(item)"></image>
         </view>
-        <view class="item-right">
+        <view class="item-right" @click="goToDetail(item)">
           <view class="item-info">
             <text class="item-name">{{ item.product.name }}</text>
             <text class="item-specs">{{ item.temperature }} / {{ item.sweetness }} / {{ item.spec.name }}</text>
             <text class="item-price">¥{{ item.spec.price }}</text>
           </view>
-          <view class="item-actions">
+          <view class="item-actions" @click.stop>
             <view class="quantity-control">
               <text class="minus" @click="decreaseQuantity(index)">-</text>
               <text class="quantity">{{ item.quantity }}</text>
@@ -37,6 +37,7 @@
         <text>合计：</text>
         <text class="total-price">¥{{ totalPrice }}</text>
       </view>
+	  <button class="delete-all" @click="deleteAll">清空所有</button>
       <button class="checkout-btn" @click="checkout">结算({{ selectedCount }})</button>
     </view>
   </view>
@@ -138,6 +139,41 @@ export default {
       if (this.cartItems[index].quantity > 1) {
         const newQuantity = this.cartItems[index].quantity - 1
         this.updateCartQuantity(index, newQuantity)
+      } else {
+        uni.showModal({
+          title: '提示',
+          content: '确定要删除该商品吗？',
+          success: async (res) => {
+            if (res.confirm) {
+              try {
+                const item = this.cartItems[index]
+                const response = await uni.request({
+                  url: '/api/cart/delete?id=' + item.id,
+                  method: 'DELETE'
+                })
+
+                if (response.statusCode === 200 && response.data.code === 200) {
+                  this.cartItems.splice(index, 1)
+                  uni.showToast({
+                    title: '删除成功',
+                    icon: 'success'
+                  })
+                } else {
+                  uni.showToast({
+                    title: response.data.message || '删除失败',
+                    icon: 'none'
+                  })
+                }
+              } catch (error) {
+                console.error('删除商品失败:', error)
+                uni.showToast({
+                  title: '删除失败',
+                  icon: 'none'
+                })
+              }
+            }
+          }
+        })
       }
     },
     goToMenu() {
@@ -155,9 +191,82 @@ export default {
       }
       
       const selectedItems = this.cartItems.filter(item => item.selected)
+      // 格式化商品信息，确保包含confirm页面需要的所有字段
+      const formattedItems = selectedItems.map(item => ({
+        product: {
+          id: item.productId,
+          name: item.product.name,
+          image: item.product.image
+        },
+        specs: {
+          size: item.specId,
+          sizeName: item.spec.name,
+          price: item.spec.price,
+          temperature: item.temperature,
+          sugar: item.sweetness
+        },
+        quantity: item.quantity
+      }))
+      
       uni.navigateTo({
-        url: '/pages/order/confirm?items=' + encodeURIComponent(JSON.stringify(selectedItems))
+        url: '/pages/order/confirm?orderInfo=' + encodeURIComponent(JSON.stringify(formattedItems))
       })
+    },
+    goToDetail(item) {
+      const specs = {
+        cartId: item.id,
+        temperature: item.temperature,
+        sweetness: item.sweetness,
+        size: item.specId,
+        quantity: item.quantity
+      }
+      uni.navigateTo({
+        url: `/pages/product/detail?id=${item.productId}&cartId=${item.id}&specs=${encodeURIComponent(JSON.stringify(specs))}`
+      })
+    },
+    async deleteAll() {
+      try {
+        const userId = uni.getStorageSync('user').id;
+        if (!userId) {
+          uni.showToast({
+            title: '请先登录',
+            icon: 'none'
+          });
+          return;
+        }
+
+        uni.showModal({
+          title: '提示',
+          content: '确定要清空购物车吗？',
+          success: async (res) => {
+            if (res.confirm) {
+              const response = await uni.request({
+                url: '/api/cart/clear?userId=' + userId,
+                method: 'DELETE'
+              });
+
+              if (response.statusCode === 200 && response.data.code === 200) {
+                this.cartItems = [];
+                uni.showToast({
+                  title: '清空成功',
+                  icon: 'success'
+                });
+              } else {
+                uni.showToast({
+                  title: response.data.message || '清空失败',
+                  icon: 'none'
+                });
+              }
+            }
+          }
+        });
+      } catch (error) {
+        console.error('清空购物车失败:', error);
+        uni.showToast({
+          title: '清空失败',
+          icon: 'none'
+        });
+      }
     }
   },
   onShow() {
@@ -224,6 +333,10 @@ export default {
       border-radius: 12rpx;
       margin-left: 24rpx;
       box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+      transition: opacity 0.2s;
+      &:hover {
+        opacity: 0.8;
+      }
     }
   }
 
@@ -232,6 +345,7 @@ export default {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    cursor: pointer;
 
     .item-info {
       .item-name {
@@ -318,17 +432,27 @@ export default {
     }
   }
 
+  .delete-all {
+    background-color: #FFE4E1;
+    color: #FF6B81;
+    border-radius: 26rpx;
+    padding: 8rpx 20rpx;
+    font-size: 28rpx;
+    margin-right: 20rpx;
+    box-shadow: 0 2rpx 6rpx rgba(255, 107, 129, 0.1);
+    border: 1rpx solid #FF6B81;
+  }
+
   .checkout-btn {
     background-color: #FF6B81;
     color: #fff;
     border-radius: 26rpx;
-    padding: 8rpx 2rpx;
+    padding: 8rpx 20rpx;
     font-size: 28rpx;
     font-weight: 500;
     box-shadow: 0 4rpx 12rpx rgba(255, 107, 129, 0.3);
     min-width: 160rpx;
     text-align: center;
-    margin-right: 20rpx;
   }
 }
 </style>

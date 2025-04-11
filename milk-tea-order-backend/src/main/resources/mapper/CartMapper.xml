@@ -79,6 +79,8 @@
         WHERE c.user_id = #{userId}
         AND c.product_id = #{productId}
         AND c.spec_id = #{specId}
+        AND c.temperature = #{temperature}
+        AND c.sweetness = #{sweetness}
     </select>
 
 </mapper> 

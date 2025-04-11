@@ -65,6 +65,12 @@
 			"style": {
 				"navigationBarTitleText": "编辑地址"
 			}
+		},
+		{
+			"path": "pages/order/confirm",
+			"style": {
+				"navigationBarTitleText": "订单确认"
+			}
 		}
 	],
 	"globalStyle": {

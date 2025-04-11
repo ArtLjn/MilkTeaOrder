@@ -22,7 +22,9 @@ public class CartServiceImpl implements CartService {
         Cart existingCart = cartMapper.selectByUserAndProduct(
             cart.getUserId(), 
             cart.getProductId(), 
-            cart.getSpecId()
+            cart.getSpecId(),
+            cart.getTemperature(),
+            cart.getSweetness()
         );
 
         if (existingCart != null) {
@@ -43,8 +45,34 @@ public class CartServiceImpl implements CartService {
         if (existingCart == null) {
             return false;
         }
-        // TODO 处理更新
-        return cartMapper.update(cart) > 0;
+
+        // 只更新非空字段
+        if (cart.getUserId() != null) {
+            existingCart.setUserId(cart.getUserId());
+        }
+        if (cart.getProductId() != null) {
+            existingCart.setProductId(cart.getProductId());
+        }
+        if (cart.getSpecId() != null) {
+            existingCart.setSpecId(cart.getSpecId());
+        }
+        if (cart.getQuantity() != 0) {
+            existingCart.setQuantity(cart.getQuantity());
+        }
+        if (cart.getCreateTime() != null) {
+            existingCart.setCreateTime(cart.getCreateTime());
+        }
+        if (cart.getUpdateTime() != null) {
+            existingCart.setUpdateTime(cart.getUpdateTime());
+        }
+        if (cart.getTemperature() != null) {
+            existingCart.setTemperature(cart.getTemperature());
+        }
+        if (cart.getSweetness() != null) {
+            existingCart.setSweetness(cart.getSweetness());
+        }
+
+        return cartMapper.update(existingCart) > 0;
     }
 
     @Override

@@ -3,6 +3,10 @@
 		<!-- 搜索栏 -->
 		<view class="search-bar">
 			<input type="text" v-model="searchKey" placeholder="搜索饮品" @input="onSearch" />
+			<view class="cart-badge" @tap="goToCart">
+				<text class="iconfont icon-cart"></text>
+				<view v-if="cartCount > 0" class="badge">{{cartCount}}</view>
+			</view>
 		</view>
 		
 		<!-- 分类标签 -->
@@ -28,7 +32,7 @@
 					<view class="product-bottom">
 						<text class="product-price">¥{{item.price}}</text>
 						<view class="add-to-cart" @tap.stop="addToCart(item)">
-							<text class="iconfont">+</text>
+							<text class="iconfont icon-add">+</text>
 						</view>
 					</view>
 				</view>
@@ -50,9 +54,8 @@
 					{ id: 3, name: '奶茶系列' },
 					{ id: 4, name: '特调系列' }
 				],
-				products: [
-					
-				]
+				products: [],
+				cartCount: 0
 			}
 		},
 		computed: {
@@ -104,13 +107,54 @@
 					url: '/pages/product/detail?id=' + product.id
 				});
 			},
-			addToCart(product) {
-				// 添加到购物车的逻辑
-				uni.showToast({
-					title: '已添加到购物车',
-					icon: 'success'
+			async addToCart(product) {
+				try {
+					const userId = uni.getStorageSync('user').id;
+					if (!userId) {
+						uni.showToast({
+							title: '请先登录',
+							icon: 'none'
+						});
+						return;
+					}
+
+					// 跳转到商品详情页，让用户选择规格
+					uni.navigateTo({
+						url: `/pages/product/detail?id=${product.id}`
+					});
+				} catch (error) {
+					console.error('操作失败:', error);
+					uni.showToast({
+						title: '操作失败',
+						icon: 'none'
+					});
+				}
+			},
+			async fetchCartCount() {
+				try {
+					const userId = uni.getStorageSync('user').id;
+					if (!userId) return;
+					
+					const response = await uni.request({
+						url: '/api/cart/count?userId=' + userId,
+						method: 'GET'
+					});
+					
+					if (response.statusCode === 200 && response.data.code === 200) {
+						this.cartCount = response.data.data;
+					}
+				} catch (error) {
+					console.error('获取购物车数量失败:', error);
+				}
+			},
+			goToCart() {
+				uni.switchTab({
+					url: '/pages/cart/cart'
 				});
 			}
+		},
+		onShow() {
+			this.fetchCartCount();
 		}
 	}
 </script>
@@ -125,13 +169,47 @@
 	.search-bar {
 		padding: 20rpx;
 		background-color: #fff;
+		display: flex;
+		align-items: center;
 	}
 	
 	.search-bar input {
+		flex: 1;
 		background-color: #f5f5f5;
 		padding: 10rpx 20rpx;
 		border-radius: 30rpx;
 		font-size: 28rpx;
+		margin-right: 20rpx;
+	}
+	
+	.cart-badge {
+		position: relative;
+		width: 60rpx;
+		height: 60rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	
+	.cart-badge .iconfont {
+		font-size: 40rpx;
+		color: #333;
+	}
+	
+	.badge {
+		position: absolute;
+		top: 0;
+		right: 0;
+		background-color: #FF6B81;
+		color: #fff;
+		font-size: 20rpx;
+		min-width: 32rpx;
+		height: 32rpx;
+		line-height: 32rpx;
+		text-align: center;
+		border-radius: 16rpx;
+		padding: 0 6rpx;
+		transform: translate(50%, -50%);
 	}
 	
 	.category-tabs {

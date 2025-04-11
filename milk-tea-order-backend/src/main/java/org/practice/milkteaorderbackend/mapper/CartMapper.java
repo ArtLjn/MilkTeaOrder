@@ -1,6 +1,7 @@
 package org.practice.milkteaorderbackend.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.practice.milkteaorderbackend.entity.Cart;
 
 import java.util.List;
@@ -12,5 +13,9 @@ public interface CartMapper {
     int deleteById(Long id);
     Cart selectById(Long id);
     List<Cart> selectByUserId(Long userId);
-    Cart selectByUserAndProduct(Long userId, Long productId, Long specId);
+    Cart selectByUserAndProduct(@Param("userId") Long userId, 
+                              @Param("productId") Long productId, 
+                              @Param("specId") Long specId,
+                              @Param("temperature") String temperature,
+                              @Param("sweetness") String sweetness);
 } 
