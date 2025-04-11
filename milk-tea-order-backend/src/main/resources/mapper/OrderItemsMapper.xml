@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.practice.milkteaorderbackend.mapper.OrderItemsMapper">
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, order_id, product_id, product_name, price, quantity, temperature, sweetness, cup_size
+    </sql>
+
+    <!-- 批量插入订单商品 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO order_items (
+        order_id, product_id, product_name, price,
+        quantity, temperature, sweetness, cup_size
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.orderId}, #{item.productId}, #{item.productName}, #{item.price},
+            #{item.quantity}, #{item.temperature}, #{item.sweetness}, #{item.cupSize}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 根据订单ID查询商品明细 -->
+    <select id="findByOrderId" resultType="org.practice.milkteaorderbackend.entity.OrderItems">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM order_items
+        WHERE order_id = #{orderId}
+    </select>
+
+    <!-- 根据ID查询商品明细 -->
+    <select id="findById" resultType="org.practice.milkteaorderbackend.entity.OrderItems">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM order_items
+        WHERE id = #{id}
+    </select>
+
+    <!-- 更新商品明细 -->
+    <update id="update" parameterType="org.practice.milkteaorderbackend.entity.OrderItems">
+        UPDATE order_items
+        <set>
+            <if test="quantity != null">
+                quantity = #{quantity},
+            </if>
+            <if test="temperature != null and temperature != ''">
+                temperature = #{temperature},
+            </if>
+            <if test="sweetness != null and sweetness != ''">
+                sweetness = #{sweetness},
+            </if>
+            <if test="cupSize != null and cupSize != ''">
+                cup_size = #{cupSize},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除商品明细 -->
+    <delete id="deleteById">
+        DELETE FROM order_items
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

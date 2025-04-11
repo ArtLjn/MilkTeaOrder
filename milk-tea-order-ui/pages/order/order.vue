@@ -24,10 +24,10 @@
 				<view class="order-content">
 					<view class="product-list">
 						<view class="product-item" v-for="(item, index) in order.items" :key="index">
-							<image :src="item.image" mode="aspectFill"></image>
+							<image :src="item.productImage" mode="aspectFill"></image>
 							<view class="product-info">
-								<text class="product-name">{{item.name}}</text>
-								<text class="product-specs">{{item.specs}}</text>
+								<text class="product-name">{{item.productName}}</text>
+								<text class="product-specs">{{formatSpecs(item)}}</text>
 								<view class="product-bottom">
 									<text class="product-price">¥{{item.price}}</text>
 									<text class="product-quantity">x{{item.quantity}}</text>
@@ -39,7 +39,7 @@
 					<view class="order-footer">
 						<view class="total-info">
 							<text>共{{getTotalQuantity(order.items)}}件商品</text>
-							<text class="total-price">合计：¥{{getTotalPrice(order.items)}}</text>
+							<text class="total-price">合计：¥{{order.totalAmount}}</text>
 						</view>
 						<view class="order-actions">
 							<button 
@@ -76,43 +76,13 @@
 					{ label: '制作中', value: 'processing' },
 					{ label: '已完成', value: 'completed' }
 				],
-				orders: [
-					{
-						id: 1,
-						orderNo: 'MT202403100001',
-						status: 'pending',
-						items: [
-							{
-								name: '珍珠奶茶',
-								specs: '常温 / 标准糖 / 大杯',
-								price: '12',
-								quantity: 1,
-								image: '/static/products/pearl-milk-tea.jpg'
-							},
-							{
-								name: '水果茶',
-								specs: '加冰 / 七分糖 / 中杯',
-								price: '15',
-								quantity: 2,
-								image: '/static/products/fruit-tea.jpg'
-							}
-						]
-					},
-					{
-						id: 2,
-						orderNo: 'MT202403100002',
-						status: 'completed',
-						items: [
-							{
-								name: '芝士奶盖',
-								specs: '常温 / 五分糖 / 大杯',
-								price: '18',
-								quantity: 1,
-								image: '/static/products/cheese-tea.jpg'
-							}
-						]
-					}
-				]
+				orders: [],
+				productImages: {
+					1: '/static/products/strawberry-milk-tea.jpg',
+					2: '/static/products/pearl-milk-tea.jpg',
+					3: '/static/products/fruit-tea.jpg',
+					4: '/static/products/blueberry-jasmine.jpg'
+				}
 			}
 		},
 		computed: {
@@ -123,7 +93,50 @@
 				return this.orders.filter(order => order.status === this.currentStatus);
 			}
 		},
+		onLoad(options) {
+			if (options.status) {
+				this.currentStatus = options.status;
+			}
+			this.fetchOrders();
+		},
 		methods: {
+			async fetchOrders() {
+				try {
+					const userId = uni.getStorageSync('user').id;
+					const response = await uni.request({
+						url: '/api/orders/user',
+						method: 'GET',
+						data: { userId }
+					});
+
+					if (response.statusCode === 200 && response.data.code === 200) {
+						this.orders = response.data.data.map(order => ({
+							...order,
+							orderNo: `MT${order.id.toString().padStart(8, '0')}`,
+							status: this.getStatusValue(order.status)
+						}));
+					} else {
+						uni.showToast({
+							title: response.data.message || '获取订单失败',
+							icon: 'none'
+						});
+					}
+				} catch (error) {
+					console.error('获取订单失败:', error);
+					uni.showToast({
+						title: '获取订单失败',
+						icon: 'none'
+					});
+				}
+			},
+			getStatusValue(status) {
+				const statusMap = {
+					0: 'pending',
+					1: 'processing',
+					2: 'completed'
+				};
+				return statusMap[status] || 'pending';
+			},
 			switchStatus(status) {
 				this.currentStatus = status;
 			},
@@ -135,25 +148,47 @@
 				};
 				return statusMap[status] || status;
 			},
+			getProductImage(productId) {
+				return this.productImages[productId] || '/static/products/default.jpg';
+			},
+			formatSpecs(item) {
+				return `${item.temperature} / ${item.sweetness} / ${item.cupSize}`;
+			},
 			getTotalQuantity(items) {
 				return items.reduce((total, item) => total + item.quantity, 0);
 			},
-			getTotalPrice(items) {
-				return items.reduce((total, item) => {
-					return total + (parseFloat(item.price) * item.quantity);
-				}, 0).toFixed(2);
-			},
-			cancelOrder(orderId) {
+			async cancelOrder(orderId) {
 				uni.showModal({
 					title: '提示',
 					content: '确定要取消这个订单吗？',
-					success: (res) => {
+					success: async (res) => {
 						if (res.confirm) {
-							// 取消订单逻辑
-							uni.showToast({
-								title: '订单已取消',
-								icon: 'success'
-							});
+							try {
+								const response = await uni.request({
+									url: '/api/orders/cancel',
+									method: 'PUT',
+									data: { id: orderId }
+								});
+
+								if (response.statusCode === 200 && response.data.code === 200) {
+									uni.showToast({
+										title: '订单已取消',
+										icon: 'success'
+									});
+									this.fetchOrders();
+								} else {
+									uni.showToast({
+										title: response.data.message || '取消订单失败',
+										icon: 'none'
+									});
+								}
+							} catch (error) {
+								console.error('取消订单失败:', error);
+								uni.showToast({
+									title: '取消订单失败',
+									icon: 'none'
+								});
+							}
 						}
 					}
 				});
@@ -176,6 +211,9 @@
 	.container {
 		min-height: 100vh;
 		background-color: #f5f5f5;
+		padding: 0 20rpx;
+		box-sizing: border-box;
+		width: 100%;
 	}
 	
 	.order-tabs {
@@ -185,6 +223,7 @@
 		position: sticky;
 		top: 0;
 		z-index: 1;
+		margin: 0 -20rpx;
 	}
 	
 	.tab-item {
@@ -212,21 +251,22 @@
 	}
 	
 	.order-list {
-		padding: 20rpx;
+		padding: 20rpx 0;
 	}
 	
 	.order-item {
 		background-color: #fff;
-		border-radius: 12rpx;
+		border-radius: 24rpx;
 		margin-bottom: 20rpx;
 		overflow: hidden;
+		box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
 	}
 	
 	.order-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 20rpx;
+		padding: 24rpx;
 		border-bottom: 1rpx solid #f5f5f5;
 	}
 	
@@ -252,23 +292,29 @@
 	}
 	
 	.order-content {
-		padding: 20rpx;
+		padding: 24rpx;
 	}
 	
 	.product-list {
-		margin-bottom: 20rpx;
+		margin-bottom: 24rpx;
 	}
 	
 	.product-item {
 		display: flex;
-		margin-bottom: 20rpx;
+		margin-bottom: 24rpx;
+		align-items: center;
+	}
+	
+	.product-item:last-child {
+		margin-bottom: 0;
 	}
 	
 	.product-item image {
 		width: 120rpx;
 		height: 120rpx;
-		border-radius: 8rpx;
+		border-radius: 12rpx;
 		margin-right: 20rpx;
+		flex-shrink: 0;
 	}
 	
 	.product-info {
@@ -276,16 +322,20 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
+		min-width: 0;
 	}
 	
 	.product-name {
 		font-size: 28rpx;
 		color: #333;
+		margin-bottom: 8rpx;
+		font-weight: 500;
 	}
 	
 	.product-specs {
 		font-size: 24rpx;
 		color: #999;
+		margin-bottom: 12rpx;
 	}
 	
 	.product-bottom {
@@ -297,6 +347,7 @@
 	.product-price {
 		font-size: 28rpx;
 		color: #FF6B81;
+		font-weight: 500;
 	}
 	
 	.product-quantity {
@@ -306,14 +357,14 @@
 	
 	.order-footer {
 		border-top: 1rpx solid #f5f5f5;
-		padding-top: 20rpx;
+		padding-top: 24rpx;
 	}
 	
 	.total-info {
 		display: flex;
 		justify-content: flex-end;
 		align-items: center;
-		margin-bottom: 20rpx;
+		margin-bottom: 24rpx;
 	}
 	
 	.total-info text {
@@ -325,24 +376,32 @@
 	.total-price {
 		color: #FF6B81 !important;
 		font-weight: bold;
+		font-size: 32rpx !important;
 	}
 	
 	.order-actions {
 		display: flex;
 		justify-content: flex-end;
+		gap: 20rpx;
 	}
 	
 	.action-btn {
-		margin-left: 20rpx;
 		font-size: 24rpx;
-		padding: 10rpx 30rpx;
-		border-radius: 30rpx;
+		padding: 12rpx 32rpx;
+		border-radius: 32rpx;
 		background-color: #f5f5f5;
 		color: #666;
+		border: none;
+		line-height: 1.5;
+		margin: 0;
 	}
 	
 	.action-btn.primary {
 		background-color: #FF6B81;
 		color: #fff;
+	}
+	
+	.action-btn::after {
+		border: none;
 	}
 </style> 

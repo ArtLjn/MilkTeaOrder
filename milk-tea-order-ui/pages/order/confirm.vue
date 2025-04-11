@@ -88,6 +88,31 @@
 				</scroll-view>
 			</view>
 		</view>
+		
+		<!-- 支付弹窗 -->
+		<view class="payment-popup" v-if="showPayment">
+			<view class="payment-mask" @tap="closePayment"></view>
+			<view class="payment-content">
+				<view class="payment-header">
+					<text class="payment-title">微信支付</text>
+					<text class="payment-close" @tap="closePayment">×</text>
+				</view>
+				<view class="payment-body">
+					<view class="payment-amount">
+						<text class="amount-label">支付金额</text>
+						<text class="amount-value">¥{{totalPrice}}</text>
+					</view>
+					<view class="qrcode-container">
+						<image src="/static/images/qrcode.png" mode="aspectFit" class="qrcode-image"></image>
+						<text class="qrcode-tip">请使用微信扫码支付</text>
+					</view>
+					<view class="payment-tips">
+						<text class="tip-item">支付完成后，请勿关闭页面</text>
+						<text class="tip-item">系统将自动跳转</text>
+					</view>
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
@@ -99,7 +124,9 @@
 				orderItems: [],
 				remark: '',
 				addressList: [],
-				showAddressSelect: false
+				showAddressSelect: false,
+				showPayment: false,
+				orderId: null
 			}
 		},
 		computed: {
@@ -166,38 +193,79 @@
 
 				try {
 					const userId = uni.getStorageSync('user').id;
+					
+					// 1. 先创建订单
 					const orderData = {
 						userId: userId,
-						addressId: this.selectedAddress.id,
-						items: this.orderItems.map(item => ({
-							productId: item.product.id,
-							specId: item.specs.size,
-							quantity: item.quantity,
-							temperature: item.specs.temperature,
-							sweetness: item.specs.sugar
-						})),
-						remark: this.remark,
-						totalAmount: this.totalPrice
+						userName: this.selectedAddress.name,
+						userPhone: this.selectedAddress.phone,
+						address: `${this.selectedAddress.province}${this.selectedAddress.city}${this.selectedAddress.district}${this.selectedAddress.detail}`,
+						totalAmount: this.totalPrice,
+						remark: this.remark
 					};
 
-					const response = await uni.request({
-						url: '/api/order/create',
+					const orderResponse = await uni.request({
+						url: '/api/orders',
 						method: 'POST',
 						data: orderData
 					});
 
-					if (response.statusCode === 200 && response.data.code === 200) {
+					if (orderResponse.statusCode !== 200 || orderResponse.data.code !== 200) {
 						uni.showToast({
-							title: '订单提交成功',
+							title: orderResponse.data.message || '创建订单失败',
+							icon: 'none'
+						});
+						return;
+					}
+
+					const orderId = orderResponse.data.data;
+
+					// 2. 保存订单项
+					const orderItems = this.orderItems.map(item => ({
+						orderId: orderId,
+						productId: item.product.id,
+						productName: item.product.name,
+						price: item.specs.price,
+						quantity: item.quantity,
+						temperature: item.specs.temperature,
+						sweetness: item.specs.sugar,
+						cupSize: item.specs.sizeName
+					}));
+
+					const itemsResponse = await uni.request({
+						url: '/api/order-items/batch',
+						method: 'POST',
+						data: orderItems
+					});
+
+					if (itemsResponse.statusCode === 200 && itemsResponse.data.code === 200) {
+						// 3. 清空购物车
+						try {
+							const cartResponse = await uni.request({
+								url: '/api/cart/clear?userId=' + userId,
+								method: 'DELETE',
+							});
+
+							if (cartResponse.statusCode !== 200 || cartResponse.data.code !== 200) {
+								console.error('清空购物车失败:', cartResponse.data.message);
+							}
+						} catch (error) {
+							console.error('清空购物车失败:', error);
+						}
+
+						uni.showToast({
+							title: '提交成功',
 							icon: 'success'
 						});
-						// 跳转到订单详情页
-						uni.navigateTo({
-							url: '/pages/order/detail?id=' + response.data.data
-						});
+						// 跳转到订单列表页面
+						setTimeout(() => {
+							uni.navigateTo({
+								url: '/pages/order/order?status=pending'
+							});
+						}, 1500);
 					} else {
 						uni.showToast({
-							title: response.data.message || '提交失败',
+							title: itemsResponse.data.message || '保存订单项失败',
 							icon: 'none'
 						});
 					}
@@ -207,6 +275,49 @@
 						title: '提交失败',
 						icon: 'none'
 					});
+				}
+			},
+			closePayment() {
+				this.showPayment = false;
+				// 跳转到订单详情页
+				if (this.orderId) {
+					uni.navigateTo({
+						url: '/pages/order/detail?id=' + this.orderId
+					});
+				}
+			},
+			async checkPaymentStatus() {
+				if (!this.orderId) return;
+				
+				try {
+					const response = await uni.request({
+						url: '/api/order/status?id=' + this.orderId,
+						method: 'GET'
+					});
+					
+					if (response.statusCode === 200 && response.data.code === 200) {
+						const status = response.data.data;
+						if (status === 2) { // 假设2是支付成功状态
+							uni.showToast({
+								title: '支付成功',
+								icon: 'success'
+							});
+							this.closePayment();
+						} else if (status === 3) { // 假设3是支付失败状态
+							uni.showToast({
+								title: '支付失败',
+								icon: 'none'
+							});
+							this.closePayment();
+						} else {
+							// 继续轮询
+							setTimeout(() => {
+								this.checkPaymentStatus();
+							}, 2000);
+						}
+					}
+				} catch (error) {
+					console.error('检查支付状态失败:', error);
 				}
 			}
 		},
@@ -545,5 +656,117 @@
 		justify-content: center;
 		color: #FF6B81;
 		font-size: 36rpx;
+	}
+	
+	.payment-popup {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 1000;
+	}
+	
+	.payment-mask {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.5);
+	}
+	
+	.payment-content {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		width: 600rpx;
+		background-color: #fff;
+		border-radius: 20rpx;
+		overflow: hidden;
+		animation: popup 0.3s ease-out;
+	}
+	
+	@keyframes popup {
+		from {
+			transform: translate(-50%, -50%) scale(0.8);
+			opacity: 0;
+		}
+		to {
+			transform: translate(-50%, -50%) scale(1);
+			opacity: 1;
+		}
+	}
+	
+	.payment-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 30rpx;
+		border-bottom: 1rpx solid #f5f5f5;
+	}
+	
+	.payment-title {
+		font-size: 32rpx;
+		font-weight: bold;
+		color: #333;
+	}
+	
+	.payment-close {
+		font-size: 40rpx;
+		color: #999;
+		padding: 10rpx;
+	}
+	
+	.payment-body {
+		padding: 40rpx;
+	}
+	
+	.payment-amount {
+		text-align: center;
+		margin-bottom: 40rpx;
+	}
+	
+	.amount-label {
+		font-size: 28rpx;
+		color: #666;
+		display: block;
+		margin-bottom: 10rpx;
+	}
+	
+	.amount-value {
+		font-size: 48rpx;
+		color: #FF6B81;
+		font-weight: bold;
+	}
+	
+	.qrcode-container {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		margin-bottom: 40rpx;
+	}
+	
+	.qrcode-image {
+		width: 400rpx;
+		height: 400rpx;
+		margin-bottom: 20rpx;
+	}
+	
+	.qrcode-tip {
+		font-size: 28rpx;
+		color: #666;
+	}
+	
+	.payment-tips {
+		text-align: center;
+	}
+	
+	.tip-item {
+		display: block;
+		font-size: 24rpx;
+		color: #999;
+		margin-bottom: 10rpx;
 	}
 </style> 

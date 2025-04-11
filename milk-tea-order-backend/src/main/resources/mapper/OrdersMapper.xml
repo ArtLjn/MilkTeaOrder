@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.practice.milkteaorderbackend.mapper.OrdersMapper">
+    
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, user_name, user_phone, address, total_amount, status, remark, create_time
+    </sql>
+
+    <!-- 插入订单 -->
+    <insert id="insert" parameterType="org.practice.milkteaorderbackend.entity.Orders" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (
+            user_id, user_name, user_phone, address, total_amount, status, remark, create_time
+        ) VALUES (
+            #{userId}, #{userName}, #{userPhone}, #{address}, #{totalAmount}, #{status}, #{remark}, #{createTime}
+        )
+    </insert>
+
+    <!-- 根据ID查询订单 -->
+    <select id="selectById" resultType="org.practice.milkteaorderbackend.entity.Orders">
+        SELECT 
+            <include refid="Base_Column_List" />
+        FROM orders
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据用户ID查询订单列表 -->
+    <select id="selectByUserId" resultType="org.practice.milkteaorderbackend.entity.Orders">
+        SELECT 
+            <include refid="Base_Column_List" />
+        FROM orders
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 更新订单状态 -->
+    <update id="updateStatus">
+        UPDATE orders
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除订单 -->
+    <delete id="deleteById">
+        DELETE FROM orders
+        WHERE id = #{id}
+    </delete>
+
+</mapper> 
