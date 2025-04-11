@@ -183,7 +183,7 @@ export default {
         type: 'warning'
       }).then(async () => {
         try {
-          await del(`/member/delete/${row.id}`)
+          await del(`/api/user/${row.id}`)
           this.$message.success('删除成功')
           this.getUserList()
         } catch (error) {
@@ -197,10 +197,10 @@ export default {
         if (valid) {
           try {
             if (this.dialogType === 'add') {
-              await post('/member/add', this.userForm)
+              await post('/api/user/register', this.userForm)
               this.$message.success('新增成功')
             } else {
-              await put(`/member/update/${this.userForm.id}`, this.userForm)
+              await put('/api/user/update', this.userForm)
               this.$message.success('编辑成功')
             }
             this.dialogVisible = false

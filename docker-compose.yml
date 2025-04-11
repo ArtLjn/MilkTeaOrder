@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: milk_tea_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: milk_tea
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - milk_tea_network
+
+  backend:
+    build:
+      context: ./milk-tea-order-backend
+      dockerfile: Dockerfile
+    container_name: milk_tea_backend
+    depends_on:
+      - mysql
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/milk_tea?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=password
+    ports:
+      - "8080:8080"
+    networks:
+      - milk_tea_network
+
+  frontend:
+    build:
+      context: ./milk-tea-order-ui
+      dockerfile: Dockerfile
+    container_name: milk_tea_frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - milk_tea_network
+
+networks:
+  milk_tea_network:
+    driver: bridge
+
+volumes:
+  mysql_data: 

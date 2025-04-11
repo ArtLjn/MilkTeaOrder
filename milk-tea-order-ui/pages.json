@@ -71,6 +71,12 @@
 			"style": {
 				"navigationBarTitleText": "订单确认"
 			}
+		},
+		{
+			"path": "pages/user/settings",
+			"style": {
+				"navigationBarTitleText": "设置"
+			}
 		}
 	],
 	"globalStyle": {

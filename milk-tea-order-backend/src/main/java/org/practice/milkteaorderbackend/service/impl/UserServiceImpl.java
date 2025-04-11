@@ -64,12 +64,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deleteUser(Long id) {
-//        User existingUser = userMapper.selectById(id);
-//        if (existingUser == null) {
-//            throw new RuntimeException("User not found");
-//        }
-//
-//        userMapper.deleteById(id);
+        User existingUser = userMapper.selectById(id);
+        if (existingUser == null) {
+            throw new RuntimeException("User not found");
+        }
+
+        userMapper.deleteById(id);
     }
 
     @Override
