@@ -64,7 +64,7 @@ public class AddressController {
         }
     }
 
-    @PutMapping("/ ")
+    @PutMapping("/setDefault")
     public Result<Address> setDefaultAddress(
             @RequestParam("userId") int userId,
             @RequestParam("addressId") int addressId) {

@@ -1,0 +1,9 @@
+x.lllcnm.cn {
+    root * /root/admin
+    file_server
+}
+
+google.lllcnm.cn {
+    root * /root/uniapp
+    file_server
+} 

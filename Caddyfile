@@ -1,0 +1,34 @@
+x.lllcnm.cn {
+    root * /root/admin
+    file_server
+    
+    # 处理所有API请求
+    handle /api/* {
+        reverse_proxy 43.133.240.94:8080
+    }
+    
+    # CORS配置
+    header {
+        Access-Control-Allow-Origin "*"
+        Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+        Access-Control-Allow-Headers "Content-Type, Authorization"
+    }
+}
+
+google.lllcnm.cn {
+    root * /root/uniapp
+    file_server
+    
+    # 处理所有API请求
+    handle /api/* {
+        reverse_proxy 43.133.240.94:8080
+    }
+    
+    # CORS配置
+    header {
+        Access-Control-Allow-Origin "*"
+        Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+        Access-Control-Allow-Headers "Content-Type, Authorization"
+    }
+}
+
