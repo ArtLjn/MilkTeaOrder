@@ -4,7 +4,7 @@
       <div class="logo-container">
         <router-link to="/" class="logo-link">
           <img src="../assets/logo.png" alt="Logo" class="logo-img">
-          <span v-show="!isCollapse" class="logo-text">易点奶茶后台</span>
+          <span v-show="!isCollapse" class="logo-text">Hello 奶茶后台</span>
         </router-link>
       </div>
       

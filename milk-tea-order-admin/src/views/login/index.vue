@@ -6,7 +6,7 @@
           <div class="logo">
             <i class="el-icon-coffee-cup"></i>
           </div>
-          <h1>易点奶茶后台</h1>
+          <h1>Hello 奶茶后台</h1>
         </div>
 
         <el-form

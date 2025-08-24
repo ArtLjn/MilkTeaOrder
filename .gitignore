@@ -8,3 +8,5 @@
 ./milk-tea-order-admin/node_modules
 ./milk-tea-order-ui/node_modules
 ./milk-tea-order-admin/.idea
+Caddyfile
+./docker/back.jar
