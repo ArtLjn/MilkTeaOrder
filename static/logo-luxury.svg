@@ -1,0 +1,57 @@
+<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 金色渐变 -->
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4AF37"/>
+      <stop offset="50%" style="stop-color:#FFD700"/>
+      <stop offset="100%" style="stop-color:#B8860B"/>
+    </linearGradient>
+    
+    <!-- 背景金色渐变 -->
+    <linearGradient id="bgGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fafafa"/>
+      <stop offset="100%" style="stop-color:#f5f5f5"/>
+    </linearGradient>
+    
+    <!-- 阴影滤镜 -->
+    <filter id="luxuryShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#D4AF37" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- 奢华背景 -->
+  <circle cx="150" cy="150" r="140" fill="url(#bgGold)" stroke="#D4AF37" stroke-width="0.5"/>
+  
+  <!-- 金色皇冠装饰 -->
+  <g transform="translate(150, 70)">
+    <path d="M-20 0 L-10 -15 L0 -5 L10 -15 L20 0 L0 10 Z" fill="url(#goldGradient)" opacity="0.6"/>
+  </g>
+  
+  <!-- 精致杯子 -->
+  <g filter="url(#luxuryShadow)">
+    <!-- 杯身 -->
+    <path d="M110 150 Q110 130 120 130 L180 130 Q190 130 190 150 L190 190 Q190 210 180 210 L120 210 Q110 210 110 190 Z" fill="url(#goldGradient)"/>
+    
+    <!-- 杯口装饰 -->
+    <ellipse cx="150" cy="130" rx="35" ry="5" fill="#D4AF37"/>
+    
+    <!-- 液体 -->
+    <ellipse cx="150" cy="165" rx="30" ry="12" fill="#8B4513" opacity="0.7"/>
+    
+    <!-- 精致珍珠 -->
+    <circle cx="140" cy="165" r="3" fill="#1a1a1a"/>
+    <circle cx="150" cy="168" r="3" fill="#1a1a1a"/>
+    <circle cx="160" cy="165" r="3" fill="#1a1a1a"/>
+    
+    <!-- 金色吸管 -->
+    <rect x="147" y="100" width="6" height="30" fill="url(#goldGradient)" rx="3"/>
+  </g>
+  
+  <!-- 优雅文字 -->
+  <text x="150" y="250" text-anchor="middle" font-family="'Playfair Display', serif" font-size="24" font-weight="400" fill="#D4AF37">茶韵</text>
+  <text x="150" y="270" text-anchor="middle" font-family="'Helvetica Neue', sans-serif" font-size="12" font-weight="300" letter-spacing="3" fill="#666">LUXURY TEA</text>
+  
+  <!-- 装饰性边框 -->
+  <circle cx="150" cy="150" r="135" stroke="#D4AF37" stroke-width="0.5" fill="none"/>
+  <circle cx="150" cy="150" r="125" stroke="#D4AF37" stroke-width="0.2" fill="none" opacity="0.5"/>
+</svg>

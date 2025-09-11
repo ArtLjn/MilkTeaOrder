@@ -1,0 +1,61 @@
+<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景渐变圆圈 -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8f9fa"/>
+      <stop offset="100%" style="stop-color:#e9ecef"/>
+    </linearGradient>
+    
+    <linearGradient id="cupGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2c3e50"/>
+      <stop offset="100%" style="stop-color:#34495e"/>
+    </linearGradient>
+    
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+  
+  <!-- 背景圆 -->
+  <circle cx="150" cy="150" r="140" fill="url(#bgGradient)" stroke="#dee2e6" stroke-width="1"/>
+  
+  <!-- 杯子轮廓 -->
+  <g filter="url(#shadow)">
+    <!-- 杯身 -->
+    <path d="M100 160 L100 200 Q100 220 120 220 L180 220 Q200 220 200 200 L200 160 Z" fill="url(#cupGradient)"/>
+    
+    <!-- 杯盖 -->
+    <ellipse cx="150" cy="160" rx="55" ry="8" fill="#2c3e50"/>
+    
+    <!-- 杯口 -->
+    <ellipse cx="150" cy="160" rx="50" ry="6" fill="#34495e"/>
+    
+    <!-- 液体 -->
+    <ellipse cx="150" cy="185" rx="45" ry="15" fill="#8b5a3c" opacity="0.8"/>
+    
+    <!-- 珍珠 -->
+    <circle cx="135" cy="185" r="5" fill="#1a1a1a"/>
+    <circle cx="150" cy="190" r="5" fill="#1a1a1a"/>
+    <circle cx="165" cy="185" r="5" fill="#1a1a1a"/>
+    
+    <!-- 吸管 -->
+    <rect x="147" y="120" width="6" height="40" fill="#e74c3c" rx="3"/>
+  </g>
+  
+  <!-- 装饰性蒸汽 -->
+  <g stroke="#bdc3c7" stroke-width="1" opacity="0.5">
+    <path d="M120 110 Q125 105 120 100" fill="none"/>
+    <path d="M150 108 Q155 103 150 98" fill="none"/>
+    <path d="M180 110 Q185 105 180 100" fill="none"/>
+  </g>
+  
+  <!-- 品牌文字 -->
+  <text x="150" y="260" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="300" letter-spacing="2" fill="#2c3e50">MILK TEA</text>
+  <text x="150" y="280" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="200" letter-spacing="4" fill="#7f8c8d">ORDERING</text>
+  
+  <!-- 极简装饰 -->
+  <circle cx="75" cy="75" r="1" fill="#bdc3c7"/>
+  <circle cx="225" cy="75" r="1" fill="#bdc3c7"/>
+  <circle cx="75" cy="225" r="1" fill="#bdc3c7"/>
+  <circle cx="225" cy="225" r="1" fill="#bdc3c7"/>
+</svg>
